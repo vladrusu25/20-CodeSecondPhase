@@ -3,7 +3,7 @@ package com.example.cleanversion;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.shape.Circle;
 import javafx.scene.transform.Transform;
-
+// already implemented in the graphdisplay
 public class NodeDrag {
     private double offsetX;
     private double offsetY;
@@ -17,36 +17,36 @@ public class NodeDrag {
         this.isDragging = false;
     }
 
-    // Method to enable dragging for a node
+    // method that makes a node become draggable ( you can change its position by dragging it)
     public void makeNodeDraggable(Circle circle, Node node) {
-        // Mouse pressed event to start dragging
+
         circle.setOnMousePressed(event -> {
-            if (isDragging) return; // Already dragging
+            if (isDragging) return; // dont to anything if is already that node
             isDragging = true;
             offsetX = event.getSceneX() - circle.getCenterX();
             offsetY = event.getSceneY() - circle.getCenterY();
         });
 
-        // Mouse dragged event to move the node
+
         circle.setOnMouseDragged(event -> {
             if (isDragging) {
                 // Get current zoom factor
                 double zoomFactor = zoomablePane.getZoomFactor();
 
-                // Calculate the new position of the circle based on mouse position and zoom factor
+                // calculate the new position of the node
                 double newX = (event.getSceneX() - offsetX) / zoomFactor;
                 double newY = (event.getSceneY() - offsetY) / zoomFactor;
 
-                // Update the position of the circle
+                // update circle position
                 circle.setCenterX(newX);
                 circle.setCenterY(newY);
 
-                // Update the node's position
+                // update node position
                 node.setCoordinates(newX, newY);
             }
         });
 
-        // Mouse released event to stop dragging
+
         circle.setOnMouseReleased(event -> {
             if (isDragging) {
                 isDragging = false;

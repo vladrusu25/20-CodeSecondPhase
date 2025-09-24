@@ -46,5 +46,4 @@ public class Graph {
     public int getNodesCount() {
         return nodes.size();
     }
-
 }

@@ -70,12 +70,12 @@ public class DSaturForGame {
                     }
                 }
                 else{
-                selectedColor = possibleColors.getColor(usedColors.size());
+                    selectedColor = possibleColors.getColor(usedColors.size());
 
-                usedColors.add(selectedColor);
-                colorList.add(selectedColor);
-                //to be fixed
-                //ColorPanel.addColorToPalette(selectedColor,ColorPanel.getLastRow(),GraphDisplay.graphPane);
+                    usedColors.add(selectedColor);
+                    colorList.add(selectedColor);
+                    //to be fixed
+                    //ColorPanel.addColorToPalette(selectedColor,ColorPanel.getLastRow(),GraphDisplay.graphPane);
                 }
             }
 

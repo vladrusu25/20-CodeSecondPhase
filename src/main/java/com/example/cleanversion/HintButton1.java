@@ -24,15 +24,14 @@ import javafx.scene.layout.VBox;
 public class HintButton1 {
     public static void applyHint1(){
         boolean existsHint = false;
+        //check if the hint is already active
         for(Node checkNode : GraphDisplay.graph.nodes){
-            if(checkNode.circle.getFill().equals(Color.YELLOW)) {
+            if(checkNode.circle.getStroke().equals(Color.YELLOW)) {
                 existsHint = true;
                 break;}
         }
-        if (GraphDisplay.randomOrder == false && !existsHint) {
+        if (ChooseGameMode.getRandomOrderFlag() == false && !existsHint) {
 
-            // Hint for game mode 1
-            System.out.println("Hint game mode 1");
             ArrayList<Node> uncoloredNodes = new ArrayList<>();
             for (Node node : GraphDisplay.graph.nodes) {
                 if (node.nodeColor.equals(Color.LIGHTGRAY)) {
@@ -49,12 +48,12 @@ public class HintButton1 {
 
             // highlighting the node and edge with the highest saturation degree
 
-                // highlight node in yellow
+            // highlight node in yellow
             hintNode.circle.setStroke(Color.YELLOW);
             hintNode.circle.setStrokeWidth(3);
 
-            GraphDisplay.statusLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: black;-fx-font-weight: bold;-fx-padding: 10;-fx-font-size: 20");
-            GraphDisplay.statusLabel.setText("Hint : Color the outlined node");
+           // GraphDisplay.statusLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: black;-fx-font-weight: bold;-fx-padding: 10;-fx-font-size: 20");
+           // GraphDisplay.statusLabel.setText("Hint : Color the outlined node");
         }
 
     }

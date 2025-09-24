@@ -54,9 +54,28 @@ public class ForceDirectedLayout {
                 if (Math.abs(dx) > maxDisplacement) dx = Math.signum(dx) * maxDisplacement;
                 if (Math.abs(dy) > maxDisplacement) dy = Math.signum(dy) * maxDisplacement;
 
-                // Update node positions
-                node.x += dx;
-                node.y += dy;
+                // Tentative position update
+                double newX = node.x + dx;
+                double newY = node.y + dy;
+
+                // Ensure no overlap with other nodes
+                for (Node other : nodes) {
+                    if (node != other) {
+                        double distance = Math.sqrt(
+                                Math.pow(newX - other.x, 2) + Math.pow(newY - other.y, 2)
+                        );
+                        if (distance < minDistance) {
+                            // Push the node further away to prevent overlap
+                            double angle = Math.atan2(newY - other.y, newX - other.x);
+                            newX = other.x + minDistance * Math.cos(angle);
+                            newY = other.y + minDistance * Math.sin(angle);
+                        }
+                    }
+                }
+
+                // Final position update
+                node.x = newX;
+                node.y = newY;
             }
         }
     }

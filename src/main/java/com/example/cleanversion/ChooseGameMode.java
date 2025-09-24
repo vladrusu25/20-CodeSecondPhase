@@ -12,8 +12,17 @@ import javafx.stage.Stage;
 
 public class ChooseGameMode extends Application {
 
+
+    //Used to determine if the user will select nodes manually or in a generated random order
+    public static boolean randomOrderFlag;
+    //If we're in generated random order mode, this is used to determine if the user can undo a move
+    public static boolean canUndoFlag;
+
     @Override
     public void start(Stage primaryStage) {
+
+
+
         // Create the title label
         Label titleLabel = new Label("Color the Graph");
         titleLabel.setStyle("-fx-font-size: 40 px; -fx-font-weight: bold;-fx-padding: 50px");
@@ -23,35 +32,20 @@ public class ChooseGameMode extends Application {
         instructionLabel.setStyle("-fx-font-size: 22 px;");
 
         // Create buttons for the game modes
-        Button button1 = new Button("To the bitter end\n\nThe player simply has to\n" +
-                "colour the graph as quickly\n" +
-                "as possible");
-        Button button2 = new Button("Random Order\n\nThe computer generates a\n" +
-                "random ordering of the\n" +
-                "vertices and the player has\n" +
-                "to pick the colours of the\n" +
-                "vertices in exactly that\n" +
-                "order. Once the colour of a\n" +
-                "vertex has been chosen, it\n" +
-                "cannot be changed again.\n" +
-                "The goal for the player is to\n" +
-                "use as few colours as\n" +
-                "possible. ");
-        Button button3 = new Button("I changed my mind\n\nThe same setup as\n" +
-                "“Random order”, but the\n" +
-                "user can undo colorings.\n" +
-                "Colorings may only be\n" +
-                "undone in the order in\n" +
-                "which they were made, but\n" +
-                "they can be undone any\n" +
-                "number of times. The goal\n" +
-                "for the player is to use as\n" +
-                "few colours as possible. ");
+        Button button1 = new Button("To the bitter end\n\n Pick the order\n" +
+                "you color the vertices in.\n");
+
+        Button button2 = new Button("Random Order\n\nColor the vertices\n" +
+                "in a prefixed randomly\n" +
+                "generated order\n" );
+        Button button3 = new Button("I changed my mind\n\nSame as “Random\n" +
+                "Order”, but you can undo\n" +
+                "your last move.\n");
 
         // Style for buttons (font size and alignment)
         String buttonStyle = "-fx-font-size: 24px; -fx-text-alignment: center; -fx-padding: 10;";
 
-        // Apply styles and sizes to buttons
+        // Styles and sizes for each button
         button1.setStyle(buttonStyle);
         button1.setPrefSize(400, 1200);
 
@@ -61,11 +55,32 @@ public class ChooseGameMode extends Application {
         button3.setStyle(buttonStyle);
         button3.setPrefSize(400, 1200);
 
-        // Create an HBox to arrange the buttons horizontally
+        // Create HBox to arrange the buttons horizontally
         HBox buttonBox = new HBox(20, button1, button2, button3);
         buttonBox.setAlignment(Pos.CENTER);
 
-        // Create the help button
+        //In game 1, user can pick vertices to color.
+        button1.setOnAction(e -> {
+            randomOrderFlag=false;
+            canUndoFlag=false;
+            launchGraphDisplay(primaryStage);
+        });
+
+        //In game 2, verices are picked in a randomly generated order.
+        button2.setOnAction(e -> {
+            randomOrderFlag=true;
+            canUndoFlag=false;
+            launchGraphDisplay(primaryStage);
+        });
+
+        //In game 3, same rules as game 2 apply and the user can undo a move.
+        button3.setOnAction(e -> {
+            randomOrderFlag=true;
+            canUndoFlag=true;
+            launchGraphDisplay(primaryStage);
+        });
+
+        // Create help button
         Button helpButton = new Button("?");
         helpButton.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         helpButton.setPrefSize(50, 50);
@@ -75,17 +90,37 @@ public class ChooseGameMode extends Application {
         helpButtonPane.setAlignment(Pos.BOTTOM_RIGHT);
         helpButtonPane.setPrefHeight(815 - 100); // Adjust the vertical spacing
 
-        // Create a VBox to arrange the title, instructions, and buttons vertically
+        // Create  VBox to arrange the title, instructions, and buttons vertically
         VBox mainLayout = new VBox(20, titleLabel, instructionLabel, buttonBox, helpButtonPane);
         mainLayout.setAlignment(Pos.CENTER);
 
-        // Set up the scene
+        // Set up the scene and its dimensions
         StackPane root = new StackPane(mainLayout);
         Scene scene = new Scene(root, 1530, 815);
 
         primaryStage.setTitle("Game Mode Selection");
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+
+
+    //Move from ChooseGameMode screen to GraphDisplay screen
+    private void launchGraphDisplay(Stage primaryStage) {
+        try {
+
+            StartScreen.getGraphDisplay().start(new Stage()); // Start GraphDisplay on a new stage
+            primaryStage.close(); // Close the StartScreen window
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static boolean  getRandomOrderFlag() {
+        return randomOrderFlag;
+    }
+
+    public static boolean  getCanUndoFlag() {
+        return canUndoFlag;
     }
 
     public static void main(String[] args) {

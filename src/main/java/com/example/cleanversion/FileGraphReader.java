@@ -63,14 +63,13 @@ public class FileGraphReader {
                     node1.degree++;
                     node2.degree++;
                     node1.addNeighborNode(node2);
+                    node1.addNeighbor(node2.id);
                     node2.addNeighborNode(node1);
-
+                    node2.addNeighbor(node1.id);
                     if (DEBUG)
                         System.out.println(COMMENT + " Edge: " + (graph.edges.get(d).u + 1) + " " + (graph.edges.get(d).v + 1));
 
                 }
-                int chromatic_number = DSatur.Desatur(graph);
-                graph.setChromaticNumber(chromatic_number);
             } catch (NumberFormatException e1) {
                 // TODO Auto-generated catch block
                 e1.printStackTrace();
@@ -79,7 +78,7 @@ public class FileGraphReader {
         } catch (IOException ex) {
             // Catch possible IO errors from readLine()
             System.out.println("Error! Problem reading file " + inputfile);
-            ex.printStackTrace(); // This will print the full stack trace
+            ex.printStackTrace();
             System.exit(0);
         }
 

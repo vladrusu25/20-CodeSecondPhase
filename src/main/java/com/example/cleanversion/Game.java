@@ -11,6 +11,6 @@ public class Game {
         Graph graph2 = new Graph();
         GraphGenerator.generateGraph(graph2);
 
-        System.out.println(graph2.getChromaticNumber());
+       // System.out.println(graph2.getChromaticNumber());
     }
 }

@@ -31,34 +31,29 @@ public class GraphDisplay extends Application {
     private VBox colorPanel;
     public static ArrayList<Line> edgeLines = new ArrayList<>(); // Track edges as lines
     public static ArrayList<Color> colorList = new ArrayList<>(); // List to hold all colors
-    public static ArrayList<Color> usedColors = new ArrayList<>();
-    static PossibleColors possibleColors = new PossibleColors();
+    public static ArrayList<Color> usedColors = new ArrayList<>();//List to hold used colors
+    static PossibleColors possibleColors = new PossibleColors();//Class containing 50 distinct colors
     public static Pane graphPane = new Pane();
     public static Group graphContentGroup = new Group();
-    public static Group graphNodesGroup = new Group();
     public static VBox colorPanelRows; // Holds the rows of colors
-    static ArrayList<Integer> randomOrderNodes = new ArrayList<>();
-    public static boolean randomOrder;
-    private static boolean canUndo;
-    public static int currentIndex=0;
+    static ArrayList<Integer> randomOrderNodes = new ArrayList<>();//The randomly generated order for games 2/3
+    public static int currentIndex=0;//Index for the currently selected node in the randomly generated order.
     public static Label statusLabel = new Label("Status : ");
     private long startTime;
-    private boolean running = true;
+    static boolean running = true;//Used for timer
     private Text timerBoxText;
-    private AnimationTimer timer;
-    private long timePassed = 0;
+    private static AnimationTimer timer;
+    public static long timePassed = 0;
     public static boolean forfeitPressed = false;
     public static Label usedColorsLabel = new Label("Used Colors : 0 ");
-
     public static int playerScore =0;
 
-    public GraphDisplay(boolean randomOrderValue,boolean canUndoValue) {
-        randomOrder=randomOrderValue;
-        canUndo=canUndoValue;
-    }
 
     @Override
     public void start(Stage primaryStage) {
+        graph.chromaticNumber = DSatur.Desatur(graph);//Determine chromatic number with DSatur class
+        System.out.println(graph.chromaticNumber);
+
         primaryStage.setOnCloseRequest(e -> {
             Stage startScreenStage = (Stage) primaryStage.getOwner();
             if (startScreenStage != null) {
@@ -66,7 +61,7 @@ public class GraphDisplay extends Application {
             }
         });
 
-        // Set the fixed size of the window
+        // Set the fixed size and title of the window
         double appWidth = 1530;  // 1500px width
         double appHeight = 815;  // 800px height
         primaryStage.setWidth(appWidth);
@@ -77,6 +72,7 @@ public class GraphDisplay extends Application {
         colorPanelRows = new VBox(10); // Initialize the VBox for color rows
         //ColorPanel.addDefaultColorsToPanel(colorPanelRows, graphPane); // Add default colors
 
+        //Set the fixed size and style for the pane
         graphPane.setStyle("-fx-border-color: black; -fx-background-color: white;");
         graphPane.setPrefWidth(1130); // 1130px width
         graphPane.setPrefHeight(685); // 685px height
@@ -99,26 +95,34 @@ public class GraphDisplay extends Application {
             }
 
 
+            //Display nodes as gray colored circles.
             for (Node node : graph.nodes) {
                 Circle circle = new Circle(node.x, node.y, 10, Color.LIGHTGRAY);
                 circle.setStroke(Color.BLACK);
 
                 // Store the circle in the node for potential future reference
                 node.circle = circle;
-                if(randomOrder==false){
-                circle.setOnMouseClicked(e -> {
-                    if (selectedNode != null) {
-                        //System.out.println("deselected node" + selectedNode.id);
-                        HandleNodeActions.deselectNode(selectedNode,graphPane); // Deselect the previously selected node
-                    }
-                    selectedNode = node;
-                    //System.out.println("selected node" + node.id);
-                    HandleEdgeActions.highlightEdges(node, graphPane);
-                    selectedNode.circle.setStroke(Color.MEDIUMSEAGREEN);
-                    selectedNode.circle.setStrokeWidth(3);  // Highlight the selected node
-                    // Set the color of the selected node (you can update this to any color you want)
-                });
+
+                //If we're in game mode 1, allow user to select node by clicking on it.
+                if(ChooseGameMode.getRandomOrderFlag()==false){
+                    circle.setOnMouseClicked(e -> {
+                        if (selectedNode != null) {
+                            //System.out.println("deselected node" + selectedNode.id);
+                            HandleNodeActions.deselectNode(selectedNode,graphPane); // Deselect the previously selected node
+                        }
+                        //Store the selected node, highlight its outline in green
+                        //and use highlightEdges method to highlight the edges connecting it to
+                        //its neighbors with their color.
+                        selectedNode = node;
+                        //System.out.println("selected node" + node.id);
+                        HandleEdgeActions.highlightEdges(node, graphPane);
+                        selectedNode.circle.setStroke(Color.MEDIUMSEAGREEN);
+                        selectedNode.circle.setStrokeWidth(3);  // Highlight the selected node
+                        // Now the user can color the node with handleColorChange method.
+                    });
                 }
+                //Allow user to drag the nodes.
+
                 // Variable to store the offset from the mouse position when dragging starts
                 final double[] offset = new double[2];
 
@@ -159,30 +163,60 @@ public class GraphDisplay extends Application {
         // Create the color panel on the left
         colorPanel = ColorPanel.createColorPanel(graphPane);
 
-        if (randomOrder == true) {
+
+        if (ChooseGameMode.getRandomOrderFlag() == true) {
+            //If we're in game mode 3
+            if(ChooseGameMode.getCanUndoFlag()==true) {
+                //Create Undo button
+                Button undoButton = new Button("Undo");
+                undoButton.setStyle("-fx-background-color: blue; -fx-text-fill: white; -fx-font-weight: bold;-fx-padding: 10");
+                //If undo button is clicked, use the UndoMove method.
+                undoButton.setOnAction(e -> {
+                    HandleNodeActions.UndoMove(selectedNode, graphPane);
+                });
+
+
+                // Add the undo button directly to the graphPane
+                graphPane.getChildren().add(undoButton);
+
+                // Position the undo button at the bottom-left of the graphPane
+                undoButton.setLayoutX(10);  // 10px from the left
+                undoButton.setLayoutY(graphPane.getHeight() - undoButton.getHeight() +25);  // 10px from the bottom
+            }
+
+            //If we're in game modes 2 or 3 create a randomly generated order for the nodes.
             for(int i=0;i< graph.nodes.size();i++) {
                 randomOrderNodes.add(i);
             }
             Collections.shuffle(randomOrderNodes); // Create random order for nodes.
 
+//            if (selectedNode != null) {
+//                HandleNodeActions.deselectNode(selectedNode,graphPane); // Deselect the previously selected node
+//            }
+            //Select the first node in the order.Subsequent nodes in the order
+            //will be selected by the handleColorChanged method after it colors a node, checking first
+            //if we're in game mode 2/3.
             selectedNode = graph.nodes.get(randomOrderNodes.get(currentIndex));
             HandleEdgeActions.highlightEdges(selectedNode, graphPane);
             System.out.println("Current index is  "+ currentIndex + " Node number is  " + randomOrderNodes.get(currentIndex));
+
         }
-        HBox topBar = new HBox(100);
+        HBox topBar = new HBox(10);
         //if(randomOrder==true)topBar.setSpacing(450);
         //else topBar.setSpacing(520);
 
 
+        //Button to fix edges after dragging a node
         Button fixEdgesButton = new Button("Fix Edges");
         fixEdgesButton.setStyle("-fx-background-color: blue; -fx-text-fill: white; -fx-font-weight: bold;-fx-padding: 10");
         fixEdgesButton.setOnAction(event -> fixEdges());
 
+        //Button to uncolor a node in game 1.
         Button uncolorButton = new Button("Uncolor Node");
         uncolorButton.setOnAction(event ->uncolorNode());
         uncolorButton.setStyle("-fx-background-color: gray; -fx-text-fill: white; -fx-font-weight: bold;-fx-padding: 10");
 
-        if(randomOrder==false)statusLabel.setPrefWidth(700);
+        if(ChooseGameMode.getRandomOrderFlag()==false)statusLabel.setPrefWidth(700);
         else statusLabel.setPrefWidth(800);
         statusLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: green;-fx-font-weight: bold;-fx-padding: 10;-fx-font-size: 20");
         statusLabel.setAlignment(Pos.TOP_CENTER);
@@ -191,11 +225,18 @@ public class GraphDisplay extends Application {
         usedColorsLabel.setPrefWidth(200);
         usedColorsLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: black ;-fx-font-weight: bold;-fx-padding: 10;-fx-font-size: 20");
 
+
+
+
         // Create the "Forfeit" button
         Button forfeitButton = new Button("Forfeit");
         forfeitButton.setStyle("-fx-background-color: red; -fx-text-fill: white; -fx-font-weight: bold;-fx-padding: 10");
         forfeitButton.setOnAction(e -> {
+            //If game is forfeited, stop the timer, and color the rest of the graph with desatur.
             forfeitPressed=true;
+            stopTimer();
+            statusLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: black;-fx-font-weight: bold;-fx-padding: 10;-fx-font-size: 20");
+            statusLabel.setText("You have forfeited the game!");
             if (graph != null) {
                 // Run DSatur algorithm
                 DSaturForGame.applyDSatur(graph, colorList, usedColors);
@@ -208,7 +249,7 @@ public class GraphDisplay extends Application {
                 // Update the graph pane visuals (you handle the color changes in the pane)
                 updateGraphPaneColors(graph, graphPane);
             }
-            if(randomOrder==true && selectedNode!=null)HandleNodeActions.deselectNode(selectedNode, graphPane);
+            if(ChooseGameMode.getRandomOrderFlag()==true && selectedNode!=null)HandleNodeActions.deselectNode(selectedNode, graphPane);
         });
 
 
@@ -220,13 +261,24 @@ public class GraphDisplay extends Application {
         HBox buttonContainer = new HBox(10);
         buttonContainer.setAlignment(Pos.TOP_RIGHT);
 
+
+        //Quit button that takes us to game over screen.
+        Button quitButton = new Button("Quit");
+        quitButton.setStyle("-fx-background-color: red; -fx-text-fill: white; -fx-font-weight: bold;-fx-padding: 10");
+        quitButton.setOnAction(e -> {
+            launchGameOverScreen(primaryStage);
+            stopTimer();
+
+        });
+        buttonContainer.getChildren().add(quitButton);
+
         buttonContainer.getChildren().add(statusLabel);
-        if(randomOrder==false) buttonContainer.getChildren().add(uncolorButton);
+        if(ChooseGameMode.getRandomOrderFlag()==false) buttonContainer.getChildren().add(uncolorButton);
         buttonContainer.getChildren().add(fixEdgesButton);
         buttonContainer.getChildren().add(forfeitButton);
         //adding the Game timer
         HBox timerbox = new HBox();
-        timerbox.setAlignment(Pos.CENTER_LEFT);
+        timerbox.setAlignment(Pos.CENTER);
         Label timerLabel = new Label("Time : ");
         timerLabel.setStyle("-fx-font-weight: bold");
         timerLabel.setFont(new Font( 20));
@@ -234,15 +286,23 @@ public class GraphDisplay extends Application {
         timerBoxText = new Text(formatTime(0));
         timerBoxText.setFont(new Font( 20));
 
+        //Label for game score.
+        Label scoreLabel = new Label("Score: 0");
+        scoreLabel.setAlignment(Pos.CENTER_LEFT);
+        scoreLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: black; -fx-font-size:20 ;-fx-padding: 10");
+        scoreLabel.textProperty().bind(ScoringSystem.scoreProperty().asString("Score: %d"));
+        HBox scoreLayout = new HBox(scoreLabel);
+
         timerbox.getChildren().addAll(timerLabel, timerBoxText,usedColorsLabel);
 
+        //Start the timer when GraphDisplay is launched
         startTimer();
 
         // Add the color panel and graph pane in a horizontal layout
         HBox graphLayout = new HBox(20); // 20px spacing between components
         graphLayout.getChildren().addAll(colorPanel, graphPane);
         topBar.setPrefWidth(1530);
-        topBar.getChildren().addAll(timerbox,statusLabel,buttonContainer);
+        topBar.getChildren().addAll(timerbox,scoreLayout,statusLabel,buttonContainer);
 
 
         // Add the button and graph layout to the main layout
@@ -267,26 +327,38 @@ public class GraphDisplay extends Application {
         }
     }
 
+    private void launchGameOverScreen(Stage primaryStage) {
+        try {
+            GameOverScreen gameOver = new GameOverScreen(timePassed);
+            gameOver.start(new Stage());
+            primaryStage.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    //Uncolor a selected node, by making it gray, removing its color from the used colors list and lower
+    //saturationd egree of neighbors.
     private void uncolorNode(){
         if(selectedNode!=null){
-        selectedNode.setNodeColor(Color.LIGHTGRAY);
-        selectedNode.circle.setFill(Color.LIGHTGRAY);
-        for(Color color : usedColors){
-            boolean isUsed = false;
-            for(Node node : graph.nodes){
-                if(node.getNodeColor().equals(color)){
-                    isUsed = true;
+            selectedNode.setNodeColor(Color.LIGHTGRAY);
+            selectedNode.circle.setFill(Color.LIGHTGRAY);
+            for(Color color : usedColors){
+                boolean isUsed = false;
+                for(Node node : graph.nodes){
+                    if(node.getNodeColor().equals(color)){
+                        isUsed = true;
+                    }
                 }
-            }
-            if(!isUsed){
-                usedColors.remove(color);
-                if(!forfeitPressed) usedColorsLabel.setText("Used Colors : " + usedColors.size());
+                if(!isUsed){
+                    usedColors.remove(color);
+                    if(!forfeitPressed) usedColorsLabel.setText("Used Colors : " + usedColors.size());
 //                System.out.println("remove color " + color );
 //                System.out.println("updated color list "+  usedColors);
+                }
             }
-        }
 
-        HandleNodeActions.deselectNode(selectedNode, graphPane);
+            HandleNodeActions.deselectNode(selectedNode, graphPane);
         }
         Node neighborOfSelectedNode=null;
         for (int neighborNumber: graph.nodes.get(selectedNode.id).neighbors ) {
@@ -319,19 +391,19 @@ public class GraphDisplay extends Application {
 
             // Store the circle in the node for potential future reference
             node.circle = circle;
-            if(randomOrder==false){
-            circle.setOnMouseClicked(e -> {
-                if (selectedNode != null) {
-                    //System.out.println("deselected node" + selectedNode.id);
-                    HandleNodeActions.deselectNode(selectedNode,graphPane); // Deselect the previously selected node
-                }
-                selectedNode = node;
-                //System.out.println("selected node" + node.id);
-                HandleEdgeActions.highlightEdges(node, graphPane);
-                selectedNode.circle.setStroke(Color.MEDIUMSEAGREEN);
-                selectedNode.circle.setStrokeWidth(3);  // Highlight the selected node
-                // Set the color of the selected node (you can update this to any color you want)
-            });
+            if(ChooseGameMode.getRandomOrderFlag()==false){
+                circle.setOnMouseClicked(e -> {
+                    if (selectedNode != null) {
+                        //System.out.println("deselected node" + selectedNode.id);
+                        HandleNodeActions.deselectNode(selectedNode,graphPane); // Deselect the previously selected node
+                    }
+                    selectedNode = node;
+                    //System.out.println("selected node" + node.id);
+                    HandleEdgeActions.highlightEdges(node, graphPane);
+                    selectedNode.circle.setStroke(Color.MEDIUMSEAGREEN);
+                    selectedNode.circle.setStrokeWidth(3);  // Highlight the selected node
+                    // Set the color of the selected node (you can update this to any color you want)
+                });
             }
             // Variable to store the offset from the mouse position when dragging starts
             final double[] offset = new double[2];
@@ -360,7 +432,8 @@ public class GraphDisplay extends Application {
 
         //System.out.println("after add " +graphContentGroup.getChildren().size());
         updateGraphPaneColors(graph, graphPane);
-        if(randomOrder)HandleEdgeActions.highlightEdges(graph.nodes.get(randomOrderNodes.get(currentIndex)), graphPane);
+        if(ChooseGameMode.getRandomOrderFlag())HandleEdgeActions.highlightEdges(graph.nodes.get(randomOrderNodes.get(currentIndex)), graphPane);
+        //ZoomablePane.updateElementVisibility(graphContentGroup,scene,graphPane);
     }
 
     public static void setGraph(Graph graphInstance) {
@@ -373,9 +446,6 @@ public class GraphDisplay extends Application {
         return GraphDisplay.graphPane;
     }
 
-    public static boolean getRandomOrder(){
-        return randomOrder;
-    }
 
     public void startTimer() {
         startTime = System.currentTimeMillis();
@@ -392,7 +462,7 @@ public class GraphDisplay extends Application {
         timer.start();
     }
 
-    public void stopTimer() {
+    public static void stopTimer() {
         running = false;
         timer.stop();
     }
@@ -418,5 +488,7 @@ public class GraphDisplay extends Application {
         }
         return minutesDisplay + ":" + secondsDisplay;
     }
-
+    public Graph getGraph() {
+        return graph;
+    }
 }

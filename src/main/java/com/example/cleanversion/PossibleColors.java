@@ -7,7 +7,7 @@ public class PossibleColors {
 
         public ArrayList<Color> colors = new ArrayList<>();
         public PossibleColors () {
-            // Add 50 distinct and visually distinguishable colors
+            // add 50 distinct colors
             colors.add(Color.RED);
             colors.add(Color.BLUE);
             colors.add(Color.GREEN);

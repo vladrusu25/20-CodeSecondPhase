@@ -18,6 +18,7 @@ public class GameTimer extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        //Set up timer, dimentions and label
         timerBox = new Text(formatTime(0));
 
         VBox root = new VBox(10, timerBox);

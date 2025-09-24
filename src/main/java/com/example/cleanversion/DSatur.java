@@ -5,12 +5,14 @@ import java.util.*;
 
 public class DSatur {
     public static int Desatur(Graph graph) {
+        System.out.println("desatur called");
+        //Intiliaze chromatic number and get number of nodes.
         int chromaticNumber = 0;
         int n = graph.nodes.size();
 
         Set<Integer> uncoloredNodes = new HashSet<>();
         for (int i = 0; i < n; i++) {
-            if(graph.nodes.get(i).getNodeColor()==null)uncoloredNodes.add(i);
+            if(graph.nodes.get(i).color==0)uncoloredNodes.add(i);
         }
 
         while (!uncoloredNodes.isEmpty()) {
@@ -36,6 +38,7 @@ public class DSatur {
                     maxSaturation = node.saturationDegree;
                     maxDegree = node.degree;
                     chosenNodeId = nodeId;
+                    //In case of tie, pick node with highest number of neighbors.
                 } else if (node.saturationDegree == maxSaturation) {
                     if (node.degree > maxDegree) {
                         maxDegree = node.degree;

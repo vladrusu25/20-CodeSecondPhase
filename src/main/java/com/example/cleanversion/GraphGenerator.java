@@ -9,13 +9,13 @@ public class GraphGenerator {
         Random random = new Random();
 
 
-        // Step 1: Generate Nodes with coordinates in a circular layout
-        double centerX = 200; // Center of the circle
+        //generate nodes with coordinates in a circular layout
+        double centerX = 200; //
         double centerY = 100;
-        double radius = 20;  // Radius of the circle
+        double radius = 20;
 
         for (int i = 0; i < numNodes; i++) {
-            // Calculate coordinates for each node in the circle
+            //calculate coordinates for each node in the circle
             double x=550;
             double y=550;
             if(numEdges>numNodes+1){
@@ -32,7 +32,7 @@ public class GraphGenerator {
 
         }
 
-        // Step 2: Generate Edges randomly
+        // generate edges randomly
         ArrayList<ColEdge> edgeList = new ArrayList<>();
         for(int i = 0; i < numNodes-1; i++){
             int firstNodeNumber = i;
@@ -42,22 +42,26 @@ public class GraphGenerator {
             graph.nodes.get(secondNodeNumber).addNeighbor(firstNodeNumber);
             graph.nodes.get(firstNodeNumber).addNeighborNode(graph.nodes.get(secondNodeNumber));
             graph.nodes.get(secondNodeNumber).addNeighborNode(graph.nodes.get(firstNodeNumber));
+            graph.nodes.get(firstNodeNumber).degree++;
+            graph.nodes.get(secondNodeNumber).degree++;
         }
         while (edgeList.size() < numEdges) {
             int u = random.nextInt(numNodes);
             int v = random.nextInt(numNodes);
 
-            // Avoid self-loops and duplicate edges
+            // avoid self loops and duplicate edges
             if (u != v && !edgeList.contains(new ColEdge(u, v)) && !edgeList.contains(new ColEdge(v, u))) {
                 edgeList.add(new ColEdge(u, v));
                 graph.nodes.get(u).addNeighbor(v);
                 graph.nodes.get(v).addNeighbor(u);
+                graph.nodes.get(u).degree++;
+                graph.nodes.get(v).degree++;
                 graph.nodes.get(u).addNeighborNode(graph.nodes.get(v));
                 graph.nodes.get(v).addNeighborNode(graph.nodes.get(u));
             }
         }
 
-        // Add edges to the graph
+        // add edges to the graph
         for (ColEdge edge : edgeList) {
             graph.addEdge(edge);
         }

@@ -25,17 +25,17 @@ public class HandleEdgeActions {
             ColEdge edge = graph.edges.get(i);
             Line line = edgeLines.get(i);
 
-            // Store original stroke width for resetting later
-            double originalStrokeWidth = line.getStrokeWidth();
+
+
 
             if (edge.u == graph.nodes.indexOf(selectedNode)) {
                 Node neighbor = graph.nodes.get(edge.v);
                 line.setStroke(GraphDisplay.getCircleColor(neighbor, graphPane));
-                line.setStrokeWidth(originalStrokeWidth * 3); // Make the edge thicker when selected
+                line.setStrokeWidth(3); // Make the edge thicker when selected
             } else if (edge.v == graph.nodes.indexOf(selectedNode)) {
                 Node neighbor = graph.nodes.get(edge.u);
                 line.setStroke(GraphDisplay.getCircleColor(neighbor, graphPane));
-                line.setStrokeWidth(originalStrokeWidth * 3); // Make the edge thicker when selected
+                line.setStrokeWidth(3); // Make the edge thicker when selected
             }
         }
     }

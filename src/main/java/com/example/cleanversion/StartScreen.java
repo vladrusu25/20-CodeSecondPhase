@@ -1,4 +1,4 @@
-package com.example.cleanversion;
+package main.java.com.example.cleanversion;
 
 import javafx.application.Application;
 import javafx.geometry.Pos;
@@ -15,46 +15,53 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
-public class StartScreen extends Application {
+public class   StartScreen extends Application {
 
-    private String inputfile; // Variable to store the selected file name
-    private VBox mainLayout;  // Main layout to manipulate dynamically
-    private VBox dialogLayout; // Separate VBox for dialogs
+    private String inputfile; // variable to store the selected file name (which will be passed to graphDisplay)
+    private VBox mainLayout;
+    private VBox dialogLayout;
+
+    private static GraphDisplay graphDisplay = new GraphDisplay();
+
+    public static GraphDisplay getGraphDisplay() {
+        return graphDisplay;
+    }
+
 
     @Override
     public void start(Stage primaryStage) {
-        // Set the window dimensions
+        // set the window dimensions
         primaryStage.setWidth(1530);
         primaryStage.setHeight(815);
         primaryStage.setTitle("Color the Graph");
 
-        // Title Text
+        // game title text
         Text title = new Text("Color the Graph");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 50));
 
-        // Create Buttons
+        // dialog buttons for graph selection
         Button selectGraphFileButton = createCustomButton("Select Graph File");
         Button generateRandomGraphButton = createCustomButton("Generate Random Graph");
         Button quitButton = createCustomButton("Quit");
 
-        // Add functionality to buttons
+        // add functionality to every buttons
         selectGraphFileButton.setOnAction(e -> showFileSelectionDialog(primaryStage));
         generateRandomGraphButton.setOnAction(e -> showRandomGraphDialog(primaryStage));
         quitButton.setOnAction(e -> primaryStage.close());
 
-        // Add buttons to layout
+        // add buttons to the layout
         VBox buttonLayout = new VBox(30);
         buttonLayout.setAlignment(Pos.CENTER);
         buttonLayout.getChildren().addAll(selectGraphFileButton, generateRandomGraphButton, quitButton);
 
-        // Create main layout and dialog layout
+        // create main layout and dialog layout
         mainLayout = new VBox(50);
         mainLayout.setAlignment(Pos.TOP_CENTER);
         dialogLayout = new VBox(20);
         dialogLayout.setAlignment(Pos.CENTER);
         mainLayout.getChildren().addAll(title, buttonLayout, dialogLayout);
 
-        // Set the scene
+        // set the scene
         Scene scene = new Scene(mainLayout, 1530, 815);
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -72,15 +79,15 @@ public class StartScreen extends Application {
         // Clear any existing dialog
         dialogLayout.getChildren().clear();
 
-        // Path to the resources directory
+        // insert the path to the resources directory from which graph files can be read
         String resourcesPath = "./src/main/resources/";
 
-        // Create a ComboBox to display the files
+        // create a ComboBox to display the files
         ComboBox<String> fileDropdown = new ComboBox<>();
         fileDropdown.setPrefWidth(600);
         fileDropdown.setPromptText("Select a file");
 
-        // Populate the ComboBox with .txt files from the directory
+        // make sure only files that have .txt extension are added to the combo box
         File directory = new File(resourcesPath);
         File[] files = directory.listFiles();
         if (files != null) {
@@ -91,41 +98,49 @@ public class StartScreen extends Application {
             }
         }
 
-        // Button to confirm file selection
+        // button to confirm file selection
         Button confirmButton = new Button("Confirm");
         confirmButton.setOnAction(e -> {
             String selectedFile = fileDropdown.getValue();
             if (selectedFile != null) {
                 inputfile = resourcesPath + selectedFile;
                 System.out.println("Selected file: " + inputfile);
-                launchGraphDisplay(primaryStage); // Launch the second application
+
+                // ensure the input file is passed correctly to graphdisplay
+                GraphDisplay.setGraphFromFile(inputfile);
+                Graph graph = new Graph();
+                // create a new instance of GraphDisplay and set it on the stage
+                FileGraphReader.readFromFile(graphDisplay.inputfile, graph);
+                // pass the read file to graphdisplay
+                graphDisplay.setGraph(graph);
+
+                launchChooseGameMode(primaryStage); // launch choose game mode window
             }
         });
 
-        // Add the dropdown and confirm button to the dialog layout
+        // add the dropdown and confirm button to the dialog layout
         dialogLayout.getChildren().addAll(fileDropdown, confirmButton);
     }
 
     private void showRandomGraphDialog(Stage primaryStage) {
-        // Clear any existing dialog
+        // clear any existing dialog (if choose options were switched)
         dialogLayout.getChildren().clear();
 
-        // Create TextFields for number of vertices and edges
+        // create TextFields for number of vertices and edges
         TextField verticesField = new TextField();
         verticesField.setPromptText("Number of vertices");
-        verticesField.setPrefWidth(300);  // Set width to 200px
+        verticesField.setPrefWidth(300);
         verticesField.setMaxWidth(300);
-        verticesField.setPrefHeight(30);  // Set height to 30px
-        verticesField.setAlignment(Pos.CENTER);  // Center text in the field
+        verticesField.setPrefHeight(30);
+        verticesField.setAlignment(Pos.CENTER);
 
         TextField edgesField = new TextField();
         edgesField.setPromptText("Number of edges");
-        edgesField.setPrefWidth(300);  // Set width to 200px
+        edgesField.setPrefWidth(300);
         edgesField.setMaxWidth(300);
-        edgesField.setPrefHeight(30);  // Set height to 30px
-        edgesField.setAlignment(Pos.CENTER);  // Center text in the field
+        edgesField.setPrefHeight(30);
+        edgesField.setAlignment(Pos.CENTER);
 
-        // Create a Label to display error messages
         Label errorMessageLabel = new Label();
         errorMessageLabel.setStyle("-fx-text-fill: red; -fx-font-size: 14px;");
 
@@ -135,7 +150,7 @@ public class StartScreen extends Application {
                 int numVertices = Integer.parseInt(verticesField.getText());
                 int numEdges = Integer.parseInt(edgesField.getText());
 
-                // Check if the number of edges              is valid based on the number of vertices
+                // Check if the number of edges is valid based on the number of vertices
                 if (numEdges < numVertices - 1) {
                     errorMessageLabel.setText("The number of edges cannot be smaller than n - 1.");
                 } else if (numEdges > (numVertices * (numVertices - 1)) / 2) {
@@ -145,7 +160,7 @@ public class StartScreen extends Application {
                     Graph newGraph = GraphGenerator.generateGraph(numVertices, numEdges);
 
                     // Launch the GraphDisplay with the random graph
-                    GraphDisplay graphDisplay = new GraphDisplay(false,false);
+                    GraphDisplay graphDisplay = new GraphDisplay();
                     graphDisplay.setGraph(newGraph);
                     graphDisplay.start(new Stage());  // Start GraphDisplay on a new stage
 
@@ -157,24 +172,17 @@ public class StartScreen extends Application {
             }
         });
 
-        // Add the input fields, button, and error message to the dialog layout
-        dialogLayout.getChildren().addAll(verticesField, edgesField, generateButton, errorMessageLabel);
+        // add the input fields and button to the dialog layout
+        dialogLayout.getChildren().addAll(verticesField, edgesField, generateButton,errorMessageLabel);
     }
 
-
-    private void launchGraphDisplay(Stage primaryStage) {
+    private void launchChooseGameMode(Stage primaryStage) {
         try {
-            // Ensure the input file is passed correctly
-            GraphDisplay.setGraphFromFile(inputfile);
-            Graph graph = new Graph();
-            // Create a new instance of GraphDisplay and set it on the stage
-            GraphDisplay graphDisplay = new GraphDisplay(false ,false);
-            FileGraphReader.readFromFile(graphDisplay.inputfile, graph);
-            graphDisplay.setGraph(graph);
-            graphDisplay.start(new Stage()); // Start GraphDisplay on a new stage
+//            System.out.println("Choose a game mode");
+            ChooseGameMode chooseGameMode = new ChooseGameMode();
+            chooseGameMode.start(new Stage()); // start choose game mode on a new stage
 
-            // Close the StartScreen window once GraphDisplay is opened
-            primaryStage.close(); // Close the StartScreen window
+            primaryStage.close();
         } catch (Exception e) {
             e.printStackTrace();
         }
